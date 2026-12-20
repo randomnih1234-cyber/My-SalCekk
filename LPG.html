@@ -1,0 +1,2731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TokenKu — Pemasukan & Stok Gas LPG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Design tokens & mobile-first layout variables */
+        :root {
+            --bg-app: #f1f5f9;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --blue: #0284c7;
+            --amber: #d97706;
+            --emerald: #059669;
+            --emerald-dark: #065f46;
+            --emerald-soft: #ecfdf5;
+            --emerald-border: #a7f3d0;
+            --pink: #be185d;
+            --pink-dark: #9d174d;
+            --pink-soft: #fdf2f8;
+            --pink-border: #fbcfe8;
+            --rose-soft: #fff1f2;
+            --rose-border: #fecdd3;
+            --danger: #dc2626;
+            --danger-soft: #fee2e2;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 540px;
+            min-height: 100vh;
+            background: var(--bg-app);
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 2.75rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-family: inherit;
+            transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        /* Sticky mobile header & tab bar */
+        .app-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f766e 100%);
+            color: #ffffff;
+            padding: 1rem 1rem 1.15rem;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .app-header.lpg-theme {
+            background: linear-gradient(135deg, #064e3b 0%, #047857 60%, #10b981 100%);
+            box-shadow: 0 8px 20px rgba(6, 78, 59, 0.18);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.02rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .sim-pill {
+            font-size: 0.62rem;
+            font-weight: 800;
+            background: #f59e0b;
+            color: #1e293b;
+            padding: 0.12rem 0.45rem;
+            border-radius: 999px;
+        }
+
+        .brand-sub {
+            font-size: 0.69rem;
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 0.12rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            color: #ffffff;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.42rem 0.62rem;
+            border-radius: 11px;
+            white-space: nowrap;
+        }
+
+        .nav-bar-top {
+            margin-top: 0.85rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.45rem;
+            background: rgba(15, 23, 42, 0.35);
+            padding: 0.3rem;
+            border-radius: 14px;
+        }
+
+        .nav-tab {
+            padding: 0.54rem 0.35rem;
+            border-radius: 11px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+        }
+
+        .nav-tab.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Main container & cards */
+        .main-content {
+            padding: 0.9rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .banner-card {
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            border-radius: var(--radius-md);
+            padding: 0.72rem 0.85rem;
+            font-size: 0.75rem;
+            color: #92400e;
+            line-height: 1.45;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.55rem;
+        }
+
+        .card, .summary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 0.95rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .summary-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .summary-top h2 {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .month-pill {
+            font-size: 0.69rem;
+            font-weight: 800;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.24rem 0.6rem;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .month-pill.viewing-past {
+            background: #fef3c7;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        .btn-mini-edit {
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 0.25rem 0.6rem;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .section-head h3 {
+            font-size: 0.88rem;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .section-head p {
+            font-size: 0.71rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        .hero-box {
+            background: linear-gradient(135deg, #f8fafc 0%, #f0fdfa 100%);
+            border: 1px solid #ccfbf1;
+            border-radius: 16px;
+            padding: 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .hero-label {
+            font-size: 0.71rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .hero-value {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin-top: 0.18rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-sub {
+            font-size: 0.7rem;
+            color: var(--primary-dark);
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .stat-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+        }
+
+        .stat-box {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.68rem 0.75rem;
+        }
+
+        .stat-label {
+            font-size: 0.69rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .stat-val {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin-top: 0.2rem;
+        }
+
+        .stat-note {
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            margin-top: 0.18rem;
+        }
+
+        .action-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+        }
+
+        .btn-action {
+            padding: 0.78rem 0.7rem;
+            border-radius: 14px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary { background: var(--primary); color: #ffffff; }
+        .btn-emerald { background: var(--emerald); color: #ffffff; }
+        .btn-pink { background: var(--pink); color: #ffffff; }
+        .btn-outline { background: #ffffff; color: var(--text-main); border: 1.5px solid var(--border); }
+
+        /* Recap table & history items */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.73rem;
+        }
+
+        th, td {
+            padding: 0.56rem 0.58rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th {
+            background: var(--surface-soft);
+            font-weight: 800;
+            color: var(--text-muted);
+            font-size: 0.66rem;
+            text-transform: uppercase;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.recap-row-clickable {
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        tr.recap-row-clickable:hover {
+            background-color: #f1f5f9;
+        }
+
+        tr.recap-row-selected {
+            background-color: #ecfdf5 !important;
+        }
+
+        tr.recap-row-selected td:first-child {
+            border-left: 3px solid #059669;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .history-item {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 0.68rem 0.78rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .history-left { min-width: 0; }
+
+        .history-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .badge {
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 0.14rem 0.45rem;
+            border-radius: 6px;
+        }
+
+        .badge-jual { background: #d1fae5; color: #065f46; }
+        .badge-beli { background: #fce7f3; color: #9d174d; }
+
+        .history-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .history-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .history-amount {
+            font-size: 0.84rem;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .history-actions-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.3rem;
+            margin-top: 0.24rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-del {
+            font-size: 0.66rem;
+            font-weight: 800;
+            color: var(--danger);
+            background: var(--danger-soft);
+            padding: 0.18rem 0.5rem;
+            border-radius: 6px;
+        }
+
+        .btn-edit-item {
+            font-size: 0.66rem;
+            font-weight: 800;
+            color: #0369a1;
+            background: #e0f2fe;
+            padding: 0.18rem 0.5rem;
+            border-radius: 6px;
+        }
+
+        .tf-item-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #0f172a;
+            cursor: pointer;
+        }
+
+        .tf-item-toggle input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #059669;
+            cursor: pointer;
+        }
+
+        .lpg-size-box {
+            border-radius: 14px;
+            padding: 0.72rem 0.78rem;
+            border: 1.5px solid var(--border);
+            background: var(--surface-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .lpg-size-box.size-55 {
+            background: var(--emerald-soft);
+            border-color: var(--emerald-border);
+        }
+
+        .lpg-size-box.size-12 {
+            background: var(--pink-soft);
+            border-color: var(--pink-border);
+        }
+
+        .lpg-size-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .lpg-size-stock {
+            font-size: 0.67rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            background: #ffffff;
+            padding: 0.16rem 0.48rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+        }
+
+        .lpg-size-summary {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            padding: 0.45rem 0.6rem;
+            line-height: 1.4;
+        }
+
+        .toast-undo-btn {
+            background: #f59e0b;
+            color: #0f172a;
+            font-weight: 900;
+            font-size: 0.72rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            margin-left: 0.55rem;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 1.15rem 0.75rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--surface-soft);
+            border: 1px dashed var(--border);
+            border-radius: 13px;
+        }
+
+        /* Modals & forms */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 100;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 440px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 1.15rem;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .modal-head h3 {
+            font-size: 0.98rem;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .btn-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .form-label {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.65rem 0.78rem;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-main);
+            background: #ffffff;
+            outline: none;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary);
+        }
+
+        .form-hint {
+            font-size: 0.69rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        .qty-stepper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-step {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--surface-soft);
+            border: 1.5px solid var(--border);
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--text-main);
+            flex-shrink: 0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 0.68rem 1rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+            z-index: 200;
+            max-width: 92vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Header & Navigation Tabs -->
+        <header id="main-header" class="app-header lpg-theme">
+            <div class="header-top">
+                <div class="brand-box">
+                    <div id="header-icon" class="brand-icon">🔥</div>
+                    <div style="min-width:0;">
+                        <div class="brand-title">
+                            <span id="header-title">Pemasukan Gas LPG</span>
+                            <span id="sim-badge" class="sim-pill hidden">Simulasi</span>
+                        </div>
+                        <div id="header-subtitle" class="brand-sub">Beranda, Penjualan & Pembelian Stok • ☁️ Lokal</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button type="button" id="btn-open-backup" class="btn-header">⚙️ Backup</button>
+                </div>
+            </div>
+
+            <nav id="nav-pemasukan" class="nav-bar-top" aria-label="Menu Gas LPG">
+                <button type="button" class="nav-tab active" data-lpg-view="lpg-home">🏠 Beranda</button>
+                <button type="button" class="nav-tab" data-lpg-view="lpg-sell">💰 Penjualan</button>
+                <button type="button" class="nav-tab" data-lpg-view="lpg-buy">🛒 Pembelian</button>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <!-- Smart archive/simulation banners -->
+            <div id="smart-banners" class="stack"></div>
+
+            <section id="view-lpg" class="stack">
+                <!-- Tab 1: Beranda -->
+                <div id="lpg-sub-home" class="stack">
+                    <div class="summary-card" style="border-color:var(--emerald-border);background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 55%);">
+                        <div class="summary-top">
+                            <h2 style="color:var(--emerald-dark);">📊 Ringkasan Pemasukan Gas LPG</h2>
+                            <div style="display:flex;align-items:center;gap:0.35rem;">
+                                <span id="lpg-home-month-label" class="month-pill">-</span>
+                                <button type="button" class="btn-mini-edit btn-back-current-month hidden" style="color:#0369a1;border-color:#bae6fd;background:#f0f9ff;">↺ Bulan Ini</button>
+                                <button type="button" class="btn-mini-edit btn-edit-stock">✎ Atur Stok</button>
+                            </div>
+                        </div>
+
+                        <div class="hero-box">
+                            <div class="hero-label">Pemasukan Penjualan Gas LPG</div>
+                            <div id="lpg-home-income-total" class="hero-value" style="color:#047857;">Rp 0</div>
+                            <div id="lpg-home-income-sub" class="hero-sub">5,5 kg: Rp 0 • 12 kg: Rp 0</div>
+
+                            <div style="margin-top:0.65rem;padding-top:0.6rem;border-top:1px dashed #99f6e4;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                                <div>
+                                    <div style="font-size:0.69rem;font-weight:800;color:var(--emerald-dark);">✨ Keuntungan Bersih</div>
+                                    <div id="lpg-home-cost-sub" style="font-size:0.65rem;color:var(--text-muted);margin-top:0.08rem;">Modal terjual: Rp 0</div>
+                                </div>
+                                <div id="lpg-home-profit-total" style="font-size:1.08rem;font-weight:900;color:#15803d;text-align:right;">Rp 0</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-grid-2">
+                            <div class="stat-box" style="background:var(--emerald-soft);border-color:var(--emerald-border);">
+                                <div class="stat-label" style="color:var(--emerald-dark);">🟢 Pemasukan 5,5 kg</div>
+                                <div id="lpg-home-55-rp" class="stat-val" style="color:#047857;">Rp 0</div>
+                                <div id="lpg-home-55-sub" class="stat-note">0 terjual • Untung Rp 0</div>
+                            </div>
+                            <div class="stat-box" style="background:var(--pink-soft);border-color:var(--pink-border);">
+                                <div class="stat-label" style="color:var(--pink-dark);">🩷 Pemasukan 12 kg</div>
+                                <div id="lpg-home-12-rp" class="stat-val" style="color:#be185d;">Rp 0</div>
+                                <div id="lpg-home-12-sub" class="stat-note">0 terjual • Untung Rp 0</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:0.65rem;background:var(--rose-soft);border:1.5px solid var(--rose-border);border-radius:14px;padding:0.72rem 0.85rem;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                                <div>
+                                    <div style="font-size:0.71rem;font-weight:800;color:#9f1239;">🛒 Pengeluaran Pembelian Gas LPG</div>
+                                    <div id="lpg-home-buy-sub" class="stat-note" style="font-size:0.67rem;color:#be123c;margin-top:0.12rem;">5,5 kg: Rp 0 (0 tbg) • 12 kg: Rp 0 (0 tbg)</div>
+                                </div>
+                                <div id="lpg-home-buy-total" style="font-size:1.05rem;font-weight:900;color:#be123c;text-align:right;white-space:nowrap;">Rp 0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-card" style="border-color:var(--emerald-border);">
+                        <div class="summary-top">
+                            <h2 style="color:var(--emerald-dark);">💰 Ringkasan Penjualan</h2>
+                            <span id="lpg-55-month-label" class="month-pill">-</span>
+                        </div>
+                        <div class="stat-grid-2">
+                            <div class="stat-box" style="background:var(--emerald-soft);border-color:var(--emerald-border);">
+                                <div class="stat-label" style="color:var(--emerald-dark);">Total Jual 5,5 kg</div>
+                                <div id="lpg-55-sell-total" class="stat-val" style="color:#047857;">Rp 0</div>
+                                <div id="lpg-55-sell-sub" class="stat-note">0 tabung terjual</div>
+                            </div>
+                            <div class="stat-box" style="background:var(--pink-soft);border-color:var(--pink-border);">
+                                <div class="stat-label" style="color:var(--pink-dark);">Total Jual 12 kg</div>
+                                <div id="lpg-12-sell-total" class="stat-val" style="color:#be185d;">Rp 0</div>
+                                <div id="lpg-12-sell-sub" class="stat-note">0 tabung terjual</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">📦 Modal Penjualan</div>
+                                <div id="lpg-sell-cost-all" class="stat-val">Rp 0</div>
+                                <div class="stat-note">5,5 kg + 12 kg</div>
+                            </div>
+                            <div class="stat-box" style="background:#f0fdf4;border-color:#bbf7d0;">
+                                <div class="stat-label" style="color:#166534;">✨ Total Keuntungan</div>
+                                <div id="lpg-sell-profit-all" class="stat-val" style="color:#15803d;">Rp 0</div>
+                                <div class="stat-note">Jual dikurangi modal</div>
+                            </div>
+                        </div>
+
+                        <div class="action-grid-2" style="margin-top:0.75rem;">
+                            <button type="button" id="btn-open-lpg-sell-55" class="btn-action btn-emerald">+ Jual LPG 5,5 kg</button>
+                            <button type="button" id="btn-open-lpg-sell-12" class="btn-action btn-pink">+ Jual LPG 12 kg</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3>Riwayat Penjualan 5,5 kg</h3>
+                                <p>Klik Edit untuk ubah atau Hapus untuk kembalikan stok</p>
+                            </div>
+                        </div>
+                        <div id="lpg-55-sell-list" class="history-list"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3>Riwayat Penjualan 12 kg</h3>
+                                <p>Klik Edit untuk ubah atau Hapus untuk kembalikan stok</p>
+                            </div>
+                        </div>
+                        <div id="lpg-12-sell-list" class="history-list"></div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Penjualan & Rekap -->
+                <div id="lpg-sub-sell" class="stack hidden">
+                    <div class="summary-card" style="border-color:var(--emerald-border);">
+                        <div class="summary-top">
+                            <h2 style="color:var(--emerald-dark);">🛢️ Stok Tabung Siap Jual</h2>
+                            <div style="display:flex;align-items:center;gap:0.35rem;">
+                                <span id="lpg-sell-month-label" class="month-pill">-</span>
+                                <button type="button" class="btn-mini-edit btn-back-current-month hidden" style="color:#0369a1;border-color:#bae6fd;background:#f0f9ff;">↺ Bulan Ini</button>
+                                <button type="button" class="btn-mini-edit btn-edit-stock">✎ Atur Stok</button>
+                            </div>
+                        </div>
+                        <div class="stat-grid-2">
+                            <div class="stat-box" style="background:var(--emerald-soft);border-color:var(--emerald-border);">
+                                <div class="stat-label" style="color:var(--emerald-dark);">🟢 LPG 5,5 kg</div>
+                                <div id="sell-stock-55-filled" class="stat-val" style="color:#047857;">0 Tabung Isi</div>
+                                <div id="sell-stock-55-empty" class="stat-note">Tabung Kosong: 0</div>
+                            </div>
+                            <div class="stat-box" style="background:var(--pink-soft);border-color:var(--pink-border);">
+                                <div class="stat-label" style="color:var(--pink-dark);">🩷 LPG 12 kg</div>
+                                <div id="sell-stock-12-filled" class="stat-val" style="color:#be185d;">0 Tabung Isi</div>
+                                <div id="sell-stock-12-empty" class="stat-note">Tabung Kosong: 0</div>
+                            </div>
+                        </div>
+
+                        <div class="action-grid-2" style="margin-top:0.75rem;">
+                            <button type="button" id="btn-sell-tab-55" class="btn-action btn-emerald">+ Jual LPG 5,5 kg</button>
+                            <button type="button" id="btn-sell-tab-12" class="btn-action btn-pink">+ Jual LPG 12 kg</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3>Rekap Penjualan & Untung 5,5 kg</h3>
+                                <p>Tekan salah satu bulan untuk membuka rincian & riwayatnya</p>
+                            </div>
+                            <button type="button" class="btn-del btn-reset-recap" data-recap-scope="lpg-55" style="margin-top:0;padding:0.28rem 0.6rem;font-size:0.7rem;">↺ Reset</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Bulan</th>
+                                        <th class="text-right">Jual</th>
+                                        <th class="text-right">Untung</th>
+                                        <th class="text-right">Beli</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lpg-55-recap-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3>Rekap Penjualan & Untung 12 kg</h3>
+                                <p>Tekan salah satu bulan untuk membuka rincian & riwayatnya</p>
+                            </div>
+                            <button type="button" class="btn-del btn-reset-recap" data-recap-scope="lpg-12" style="margin-top:0;padding:0.28rem 0.6rem;font-size:0.7rem;">↺ Reset</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Bulan</th>
+                                        <th class="text-right">Jual</th>
+                                        <th class="text-right">Untung</th>
+                                        <th class="text-right">Beli</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lpg-12-recap-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Pembelian Stok -->
+                <div id="lpg-sub-buy" class="stack hidden">
+                    <div class="summary-card" style="border-color:var(--pink-border);">
+                        <div class="summary-top">
+                            <h2 style="color:var(--pink-dark);">🛢️ Stok Tabung Saat Ini</h2>
+                            <div style="display:flex;align-items:center;gap:0.35rem;">
+                                <span id="lpg-buy-month-label" class="month-pill">-</span>
+                                <button type="button" class="btn-mini-edit btn-back-current-month hidden" style="color:#0369a1;border-color:#bae6fd;background:#f0f9ff;">↺ Bulan Ini</button>
+                                <button type="button" class="btn-mini-edit btn-edit-stock">✎ Atur Stok</button>
+                            </div>
+                        </div>
+                        <div class="stat-grid-2">
+                            <div class="stat-box" style="background:var(--emerald-soft);border-color:var(--emerald-border);">
+                                <div class="stat-label" style="color:var(--emerald-dark);">🟢 LPG 5,5 kg</div>
+                                <div id="buy-stock-55-empty" class="stat-val" style="color:#047857;">0 Tabung Kosong</div>
+                                <div id="buy-stock-55-filled" class="stat-note">Tabung Isi: 0</div>
+                            </div>
+                            <div class="stat-box" style="background:var(--pink-soft);border-color:var(--pink-border);">
+                                <div class="stat-label" style="color:var(--pink-dark);">🩷 LPG 12 kg</div>
+                                <div id="buy-stock-12-empty" class="stat-val" style="color:#be185d;">0 Tabung Kosong</div>
+                                <div id="buy-stock-12-filled" class="stat-note">Tabung Isi: 0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-card" style="border-color:var(--pink-border);">
+                        <div class="summary-top">
+                            <h2 style="color:var(--pink-dark);">🛒 Ringkasan Pembelian Stok</h2>
+                            <span id="lpg-12-month-label" class="month-pill">-</span>
+                        </div>
+                        <div class="stat-grid-2">
+                            <div class="stat-box" style="background:var(--rose-soft);border-color:var(--rose-border);">
+                                <div class="stat-label" style="color:#9f1239;">Total Beli 5,5 kg</div>
+                                <div id="lpg-55-buy-total" class="stat-val" style="color:#be185d;">Rp 0</div>
+                                <div id="lpg-55-buy-sub" class="stat-note">0 tabung dibeli</div>
+                            </div>
+                            <div class="stat-box" style="background:var(--rose-soft);border-color:var(--rose-border);">
+                                <div class="stat-label" style="color:#9f1239;">Total Beli 12 kg</div>
+                                <div id="lpg-12-buy-total" class="stat-val" style="color:#be185d;">Rp 0</div>
+                                <div id="lpg-12-buy-sub" class="stat-note">0 tabung dibeli</div>
+                            </div>
+                        </div>
+
+                        <div class="action-grid-2" style="margin-top:0.75rem;">
+                            <button type="button" id="btn-open-lpg-buy-55" class="btn-action btn-emerald">+ Beli Stok 5,5 kg</button>
+                            <button type="button" id="btn-open-lpg-buy-12" class="btn-action btn-pink">+ Beli Stok 12 kg</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3>Riwayat Pembelian 5,5 kg</h3>
+                                <p>Klik Edit untuk ubah atau Hapus untuk kembalikan stok</p>
+                            </div>
+                        </div>
+                        <div id="lpg-55-buy-list" class="history-list"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="section-head">
+                            <div>
+                                <h3>Riwayat Pembelian 12 kg</h3>
+                                <p>Klik Edit untuk ubah atau Hapus untuk kembalikan stok</p>
+                            </div>
+                        </div>
+                        <div id="lpg-12-buy-list" class="history-list"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Catat / Edit Transaksi Gas LPG -->
+    <div id="modal-lpg" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="modal-lpg-title">🔥 Catat Transaksi Gas LPG</h3>
+                <button type="button" class="btn-close" data-close="modal-lpg">✕</button>
+            </div>
+            <form id="form-lpg" class="form-stack">
+                <input type="hidden" id="lpg-edit-id">
+                <div class="form-group">
+                    <label class="form-label">Jenis Transaksi</label>
+                    <select id="lpg-type" class="form-select">
+                        <option value="Jual">💰 Jual (Pemasukan)</option>
+                        <option value="Beli">🛒 Beli (Stok Agen)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tanggal Transaksi</label>
+                    <input type="date" id="lpg-date" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Pilih Ukuran Tabung (Bisa Salah Satu atau Keduanya)</label>
+                    <div style="display:flex;flex-direction:column;gap:0.65rem;">
+                        <div class="lpg-size-box size-55">
+                            <div class="lpg-size-head">
+                                <label class="tf-item-toggle">
+                                    <input type="checkbox" id="lpg-chk-55" checked>
+                                    <span>🟢 Gas LPG 5,5 kg</span>
+                                </label>
+                                <span id="lpg-stock-info-55" class="lpg-size-stock">Isi: 0 • Kosong: 0</span>
+                            </div>
+
+                            <div id="lpg-fields-55" class="form-stack" style="gap:0.5rem;">
+                                <div class="form-group" style="gap:0.2rem;">
+                                    <label class="form-label" style="font-size:0.7rem;">Jumlah Tabung 5,5 kg</label>
+                                    <div class="qty-stepper">
+                                        <button type="button" id="btn-lpg-qty-minus-55" class="btn-step" style="width:36px;height:38px;">−</button>
+                                        <input type="number" id="lpg-qty-55" class="form-input" value="1" min="1" style="text-align:center;padding:0.5rem;">
+                                        <button type="button" id="btn-lpg-qty-plus-55" class="btn-step" style="width:36px;height:38px;">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group" style="gap:0.2rem;">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
+                                        <label id="lpg-unit-label-55" class="form-label" style="font-size:0.7rem;">Harga Jual Satuan 5,5 kg (Rp)</label>
+                                        <button type="button" id="btn-reset-price-55" style="font-size:0.64rem;font-weight:800;color:#059669;background:#ffffff;border:1px solid #a7f3d0;padding:0.12rem 0.45rem;border-radius:6px;">↺ Standar</button>
+                                    </div>
+                                    <input type="text" inputmode="numeric" id="lpg-unit-price-55" class="form-input" placeholder="Ketik harga satuan 5,5 kg...">
+                                </div>
+
+                                <div id="lpg-cost-wrap-55" class="form-group" style="gap:0.2rem;">
+                                    <label class="form-label" style="font-size:0.7rem;">Harga Modal Satuan 5,5 kg (Rp)</label>
+                                    <input type="text" inputmode="numeric" id="lpg-cost-55" class="form-input" placeholder="Modal satuan 5,5 kg (bisa diketik manual)...">
+                                </div>
+
+                                <div id="lpg-summary-55" class="lpg-size-summary">Total 5,5 kg: Rp 0</div>
+                            </div>
+                        </div>
+
+                        <div class="lpg-size-box size-12">
+                            <div class="lpg-size-head">
+                                <label class="tf-item-toggle">
+                                    <input type="checkbox" id="lpg-chk-12">
+                                    <span>🩷 Gas LPG 12 kg</span>
+                                </label>
+                                <span id="lpg-stock-info-12" class="lpg-size-stock">Isi: 0 • Kosong: 0</span>
+                            </div>
+
+                            <div id="lpg-fields-12" class="form-stack hidden" style="gap:0.5rem;">
+                                <div class="form-group" style="gap:0.2rem;">
+                                    <label class="form-label" style="font-size:0.7rem;">Jumlah Tabung 12 kg</label>
+                                    <div class="qty-stepper">
+                                        <button type="button" id="btn-lpg-qty-minus-12" class="btn-step" style="width:36px;height:38px;">−</button>
+                                        <input type="number" id="lpg-qty-12" class="form-input" value="1" min="1" style="text-align:center;padding:0.5rem;">
+                                        <button type="button" id="btn-lpg-qty-plus-12" class="btn-step" style="width:36px;height:38px;">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group" style="gap:0.2rem;">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
+                                        <label id="lpg-unit-label-12" class="form-label" style="font-size:0.7rem;">Harga Jual Satuan 12 kg (Rp)</label>
+                                        <button type="button" id="btn-reset-price-12" style="font-size:0.64rem;font-weight:800;color:#be185d;background:#ffffff;border:1px solid #fbcfe8;padding:0.12rem 0.45rem;border-radius:6px;">↺ Standar</button>
+                                    </div>
+                                    <input type="text" inputmode="numeric" id="lpg-unit-price-12" class="form-input" placeholder="Ketik harga satuan 12 kg...">
+                                </div>
+
+                                <div id="lpg-cost-wrap-12" class="form-group" style="gap:0.2rem;">
+                                    <label class="form-label" style="font-size:0.7rem;">Harga Modal Satuan 12 kg (Rp)</label>
+                                    <input type="text" inputmode="numeric" id="lpg-cost-12" class="form-input" placeholder="Modal satuan 12 kg (bisa diketik manual)...">
+                                </div>
+
+                                <div id="lpg-summary-12" class="lpg-size-summary">Total 12 kg: Rp 0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-box" style="background:#f8fafc;border-color:#cbd5e1;">
+                    <div id="lpg-grand-total-label" class="stat-label">Total Keseluruhan Transaksi</div>
+                    <div id="lpg-grand-total-val" class="stat-val" style="font-size:1.12rem;color:#047857;">Rp 0</div>
+                    <div id="lpg-grand-profit-val" class="stat-note" style="font-weight:800;color:#15803d;">Estimasi Keuntungan: Rp 0</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Keterangan (Opsional)</label>
+                    <input type="text" id="lpg-note" class="form-input" placeholder="Contoh: Pelanggan warung / Kulakan agen">
+                </div>
+
+                <label class="tf-item-toggle" style="background:#f0fdf4;border:1px solid #bbf7d0;padding:0.55rem 0.7rem;border-radius:12px;">
+                    <input type="checkbox" id="lpg-auto-wa" checked>
+                    <span>📲 Otomatis buka WhatsApp (085821186072) setelah simpan</span>
+                </label>
+
+                <button type="submit" id="btn-submit-lpg" class="btn-action btn-emerald" style="width:100%;margin-top:0.35rem;">Simpan Transaksi LPG</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Atur Stok Tabung -->
+    <div id="modal-lpg-stock" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>🛢️ Atur Stok Tabung Gas LPG</h3>
+                <button type="button" class="btn-close" data-close="modal-lpg-stock">✕</button>
+            </div>
+            <form id="form-lpg-stock" class="form-stack">
+                <div style="background:var(--emerald-soft);border:1px solid var(--emerald-border);border-radius:14px;padding:0.75rem;">
+                    <div style="font-size:0.82rem;font-weight:900;color:var(--emerald-dark);margin-bottom:0.55rem;">🟢 Gas LPG 5,5 kg</div>
+                    <div class="stat-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Tabung Isi</label>
+                            <div class="qty-stepper">
+                                <button type="button" class="btn-step stock-step" data-target="inp-filled-55" data-delta="-1" style="width:34px;height:36px;">−</button>
+                                <input type="number" id="inp-filled-55" class="form-input" min="0" value="0" style="text-align:center;padding:0.45rem;">
+                                <button type="button" class="btn-step stock-step" data-target="inp-filled-55" data-delta="1" style="width:34px;height:36px;">+</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tabung Kosong</label>
+                            <div class="qty-stepper">
+                                <button type="button" class="btn-step stock-step" data-target="inp-empty-55" data-delta="-1" style="width:34px;height:36px;">−</button>
+                                <input type="number" id="inp-empty-55" class="form-input" min="0" value="0" style="text-align:center;padding:0.45rem;">
+                                <button type="button" class="btn-step stock-step" data-target="inp-empty-55" data-delta="1" style="width:34px;height:36px;">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:var(--pink-soft);border:1px solid var(--pink-border);border-radius:14px;padding:0.75rem;">
+                    <div style="font-size:0.82rem;font-weight:900;color:var(--pink-dark);margin-bottom:0.55rem;">🩷 Gas LPG 12 kg</div>
+                    <div class="stat-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Tabung Isi</label>
+                            <div class="qty-stepper">
+                                <button type="button" class="btn-step stock-step" data-target="inp-filled-12" data-delta="-1" style="width:34px;height:36px;">−</button>
+                                <input type="number" id="inp-filled-12" class="form-input" min="0" value="0" style="text-align:center;padding:0.45rem;">
+                                <button type="button" class="btn-step stock-step" data-target="inp-filled-12" data-delta="1" style="width:34px;height:36px;">+</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tabung Kosong</label>
+                            <div class="qty-stepper">
+                                <button type="button" class="btn-step stock-step" data-target="inp-empty-12" data-delta="-1" style="width:34px;height:36px;">−</button>
+                                <input type="number" id="inp-empty-12" class="form-input" min="0" value="0" style="text-align:center;padding:0.45rem;">
+                                <button type="button" class="btn-step stock-step" data-target="inp-empty-12" data-delta="1" style="width:34px;height:36px;">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <span class="form-hint">Stok otomatis diperbarui saat transaksi Jual (Isi berkurang, Kosong bertambah) atau Beli (Isi bertambah, Kosong berkurang).</span>
+                <button type="submit" class="btn-action btn-emerald" style="width:100%;">Simpan Perubahan Stok</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Pengaturan, Sync Spreadsheet & Backup -->
+    <div id="modal-backup" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>⚙️ Pengaturan & Backup Data</h3>
+                <button type="button" class="btn-close" data-close="modal-backup">✕</button>
+            </div>
+            <div class="form-stack">
+                <div style="background:var(--emerald-soft);border:1px solid var(--emerald-border);border-radius:14px;padding:0.75rem;">
+                    <div style="font-size:0.78rem;font-weight:900;color:var(--emerald-dark);margin-bottom:0.3rem;">☁️ Sinkronisasi Spreadsheet (Aman untuk TokenKu)</div>
+                    <div id="sheet-status-text" class="form-hint" style="margin-bottom:0.45rem;">Status: Belum terhubung ke link Spreadsheet</div>
+                    <div class="form-group" style="margin-bottom:0.5rem;">
+                        <label class="form-label">URL Web App Google Apps Script</label>
+                        <input type="url" id="sheet-url-input" class="form-input" placeholder="https://script.google.com/macros/s/.../exec">
+                    </div>
+                    <div class="action-grid-2" style="margin-bottom:0.45rem;">
+                        <button type="button" id="btn-save-sheet-url" class="btn-action btn-primary" style="padding:0.5rem;font-size:0.72rem;">🔗 Simpan & Cek Koneksi</button>
+                        <button type="button" id="btn-clear-sheet-url" class="btn-action btn-outline" style="padding:0.5rem;font-size:0.72rem;color:var(--danger);">✕ Hapus Link</button>
+                    </div>
+                    <div class="action-grid-2">
+                        <button type="button" id="btn-sheet-pull" class="btn-action btn-outline" style="padding:0.55rem;font-size:0.74rem;">⬇️ Tarik dari Sheet</button>
+                        <button type="button" id="btn-sheet-push" class="btn-action btn-emerald" style="padding:0.55rem;font-size:0.74rem;">⬆️ Kirim LPG ke Sheet</button>
+                    </div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">Mode Uji Coba (Simulasi Tanggal)</div>
+                    <div style="display:flex;gap:0.45rem;margin-top:0.4rem;">
+                        <input type="date" id="sim-date-input" class="form-input">
+                        <button type="button" id="btn-apply-sim" class="btn-action btn-primary" style="padding:0.5rem 0.85rem;">Terapkan</button>
+                    </div>
+                    <button type="button" id="btn-reset-sim" style="font-size:0.7rem;font-weight:800;color:var(--primary);margin-top:0.35rem;">↺ Kembali ke Tanggal Hari Ini</button>
+                </div>
+
+                <button type="button" id="btn-export-json" class="btn-action btn-outline" style="width:100%;">📤 Salin Backup Data LPG (JSON)</button>
+
+                <div class="form-group">
+                    <label class="form-label">📥 Pulihkan Data LPG dari Teks Backup</label>
+                    <textarea id="import-json-text" class="form-input" rows="3" placeholder="Tempel teks backup JSON di sini..."></textarea>
+                    <button type="button" id="btn-import-json" class="btn-action btn-primary" style="width:100%;margin-top:0.3rem;">Pulihkan Data</button>
+                </div>
+
+                <button type="button" id="btn-reset-all" class="btn-action" style="width:100%;background:var(--danger-soft);color:var(--danger);">🗑️ Hapus Semua Data LPG</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-box" class="toast hidden"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'tokenku_v4_data';
+            const SHEET_URL_STORAGE_KEY = 'tokenku_new_sheet_url_v1';
+            const LEGACY_SHEET_KEYS = ['tokenku_sheet_webapp_url_v1'];
+            const DEFAULT_SELL_PRICE = { '5.5kg': 145000, '12kg': 285000 };
+            const WHATSAPP_TARGET_PHONE = '6285821186072';
+
+            let activeLpgTab = 'lpg-home';
+            let selectedViewYM = '';
+            let syncLabelShort = '☁️ Lokal';
+            let isSyncing = false;
+            let syncDebounceTimer = null;
+            let lastLocalSaveTs = 0;
+            let undoSnapshot = null;
+            let sheetWebAppUrl = '';
+
+            let state = {
+                lpg: [],
+                lpgStock: { filled55: 0, empty55: 0, filled12: 0, empty12: 0 },
+                simDate: ''
+            };
+
+            function formatRp(num) {
+                const n = Number(num) || 0;
+                return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+            }
+
+            function cleanupLegacySheetKeys() {
+                try {
+                    LEGACY_SHEET_KEYS.forEach(function (k) {
+                        localStorage.removeItem(k);
+                    });
+                } catch (e) {
+                    console.warn(e);
+                }
+            }
+
+            function getSheetWebAppUrl() {
+                try {
+                    const saved = localStorage.getItem(SHEET_URL_STORAGE_KEY);
+                    if (saved && /^https?:\/\//i.test(saved.trim())) {
+                        return saved.trim();
+                    }
+                } catch (e) {
+                    console.warn(e);
+                }
+                return '';
+            }
+
+            function setSheetWebAppUrl(newUrl) {
+                const trimmed = String(newUrl || '').trim();
+                try {
+                    if (!trimmed) {
+                        localStorage.removeItem(SHEET_URL_STORAGE_KEY);
+                        sheetWebAppUrl = '';
+                        return '';
+                    }
+                    if (!/^https?:\/\//i.test(trimmed)) {
+                        return null;
+                    }
+                    localStorage.setItem(SHEET_URL_STORAGE_KEY, trimmed);
+                    sheetWebAppUrl = trimmed;
+                    return trimmed;
+                } catch (e) {
+                    console.error(e);
+                    return null;
+                }
+            }
+
+            function formatThousands(val) {
+                const raw = String(val || '').replace(/[^\d.,]/g, '');
+                if (!raw) return '';
+
+                if (!/[.,]/.test(raw)) {
+                    const num = Number(raw);
+                    return num >= 1000 ? num.toLocaleString('id-ID') : raw;
+                }
+
+                const parts = raw.split(/[.,]/);
+                if (parts.length === 2) {
+                    const intPart = parts[0].replace(/\D/g, '');
+                    const fracPart = parts[1].replace(/\D/g, '');
+                    if (!intPart && !fracPart) return '';
+                    if (fracPart.length >= 3) {
+                        const combined = Number((intPart || '0') + fracPart);
+                        return combined.toLocaleString('id-ID');
+                    }
+                    const scaled = Math.round(parseFloat((intPart || '0') + '.' + (fracPart || '0')) * 1000);
+                    return scaled.toLocaleString('id-ID');
+                }
+
+                const digits = raw.replace(/\D/g, '');
+                if (!digits) return '';
+                return Number(digits).toLocaleString('id-ID');
+            }
+
+            function parseFormattedNumber(val) {
+                const raw = String(val || '').replace(/[^\d.,]/g, '');
+                if (!raw) return 0;
+
+                if (!/[.,]/.test(raw)) {
+                    return Number(raw) || 0;
+                }
+
+                const parts = raw.split(/[.,]/);
+                if (parts.length === 2) {
+                    const intPart = parts[0].replace(/\D/g, '');
+                    const fracPart = parts[1].replace(/\D/g, '');
+                    if (!intPart && !fracPart) return 0;
+                    if (fracPart.length >= 3) {
+                        return Number((intPart || '0') + fracPart) || 0;
+                    }
+                    return Math.round(parseFloat((intPart || '0') + '.' + (fracPart || '0')) * 1000);
+                }
+
+                const digits = raw.replace(/\D/g, '');
+                return digits ? Number(digits) : 0;
+            }
+
+            function getTodayStr() {
+                const d = new Date();
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return y + '-' + m + '-' + day;
+            }
+
+            function getEffectiveDateStr() {
+                return state.simDate || getTodayStr();
+            }
+
+            function getCurrentBaseYM() {
+                return getEffectiveDateStr().slice(0, 7);
+            }
+
+            function getEffectiveYM() {
+                return selectedViewYM || getCurrentBaseYM();
+            }
+
+            function selectRecapMonth(ym) {
+                if (!ym || ym.length < 7) return;
+                const baseYM = getCurrentBaseYM();
+                selectedViewYM = (ym === baseYM) ? '' : ym;
+                renderAll();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                showToast('Menampilkan rekap & riwayat ' + formatMonthLabel(ym));
+            }
+
+            function formatMonthLabel(ym) {
+                if (!ym || ym.length < 7) return '-';
+                const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                const parts = ym.split('-');
+                const mIdx = parseInt(parts[1], 10) - 1;
+                if (mIdx < 0 || mIdx > 11 || isNaN(mIdx)) return '-';
+                return (months[mIdx] || '') + ' ' + (parts[0] || '');
+            }
+
+            function normalizeYearMonth(val) {
+                if (val === undefined || val === null) return '';
+                const s = String(val).trim();
+                if (!s || /^undefined$/i.test(s) || /^null$/i.test(s) || /^nan$/i.test(s)) return '';
+                const match = s.match(/^(\d{4})-(\d{2})/);
+                if (!match) return '';
+                const yr = parseInt(match[1], 10);
+                const mo = parseInt(match[2], 10);
+                if (yr < 2000 || yr > 2100 || mo < 1 || mo > 12) return '';
+                return match[1] + '-' + match[2];
+            }
+
+            function normalizeDateStr(val) {
+                if (val === undefined || val === null) return '';
+                const s = String(val).trim();
+                if (!s || /^undefined$/i.test(s) || /^null$/i.test(s) || /^nan$/i.test(s)) return '';
+                const ym = normalizeYearMonth(s);
+                if (!ym) return '';
+                const match = s.match(/^(\d{4}-\d{2}-\d{2})/);
+                return match ? match[1] : (ym + '-01');
+            }
+
+            function formatMonthShort(ym) {
+                const cleanYm = normalizeYearMonth(ym);
+                if (!cleanYm) return '-';
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                const parts = cleanYm.split('-');
+                const mIdx = parseInt(parts[1], 10) - 1;
+                if (mIdx < 0 || mIdx > 11 || isNaN(mIdx)) return '-';
+                const yr = String(parts[0] || '').slice(-2);
+                if (!/^\d{2}$/.test(yr)) return '-';
+                return (months[mIdx] || '') + ' ' + yr;
+            }
+
+            function formatDateShort(dateStr) {
+                const cleanDate = normalizeDateStr(dateStr);
+                if (!cleanDate) return '-';
+                const parts = cleanDate.split('-');
+                if (parts.length !== 3) return '-';
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                const dayNum = parseInt(parts[2], 10);
+                const mIdx = parseInt(parts[1], 10) - 1;
+                if (isNaN(dayNum) || mIdx < 0 || mIdx > 11 || isNaN(mIdx)) return '-';
+                return dayNum + ' ' + (months[mIdx] || '');
+            }
+
+            function captureUndoSnapshot() {
+                undoSnapshot = JSON.parse(JSON.stringify(state));
+            }
+
+            function performUndo() {
+                if (!undoSnapshot) {
+                    showToast('Tidak ada perubahan untuk di-Undo.');
+                    return;
+                }
+                state = JSON.parse(JSON.stringify(undoSnapshot));
+                undoSnapshot = null;
+                saveState();
+                renderAll();
+                showToast('↩ Berhasil di-Undo! Data dipulihkan.');
+            }
+
+            function showToast(msg, canUndo) {
+                const el = document.getElementById('toast-box');
+                if (!el) return;
+                el.innerHTML = '';
+
+                const span = document.createElement('span');
+                span.textContent = msg;
+                el.appendChild(span);
+
+                if (canUndo && undoSnapshot) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'toast-undo-btn';
+                    btn.textContent = '↩ Undo';
+                    btn.addEventListener('click', function () {
+                        performUndo();
+                    });
+                    el.appendChild(btn);
+                }
+
+                el.classList.remove('hidden');
+                clearTimeout(window._toastTimer);
+                window._toastTimer = setTimeout(function () {
+                    el.classList.add('hidden');
+                }, canUndo && undoSnapshot ? 6000 : 2700);
+            }
+
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.remove('hidden');
+                    const box = el.querySelector('.modal-box');
+                    if (box) box.scrollTop = 0;
+                }
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            }
+
+            function updateHeaderSubtitle() {
+                const sub = document.getElementById('header-subtitle');
+                if (!sub) return;
+                sub.textContent = 'Beranda, Penjualan & Pembelian Stok • ' + syncLabelShort;
+            }
+
+            function updateSyncStatusUI(badgeText, detailText) {
+                if (badgeText) syncLabelShort = badgeText;
+                updateHeaderSubtitle();
+                const detailEl = document.getElementById('sheet-status-text');
+                if (detailEl && detailText) {
+                    detailEl.textContent = 'Status: ' + detailText;
+                }
+            }
+
+            // Build LPG-only payload so Listrik, PDAM, and Saldo remain untouched
+            function buildLpgOnlyPayload() {
+                return {
+                    source: 'lpg',
+                    lpg: state.lpg,
+                    lpgStock: state.lpgStock,
+                    simDate: state.simDate,
+                    syncedAt: new Date().toISOString()
+                };
+            }
+
+            // Build WhatsApp message with transaction breakdown and current cylinder stock at the bottom
+            function buildLpgWhatsAppMessage(txType, txDate, entries, note) {
+                const isJual = txType === 'Jual';
+                const f55 = Math.max(0, Number(state.lpgStock && state.lpgStock.filled55) || 0);
+                const e55 = Math.max(0, Number(state.lpgStock && state.lpgStock.empty55) || 0);
+                const f12 = Math.max(0, Number(state.lpgStock && state.lpgStock.filled12) || 0);
+                const e12 = Math.max(0, Number(state.lpgStock && state.lpgStock.empty12) || 0);
+
+                let totalAmount = 0;
+                let totalCost = 0;
+
+                const detailLines = (Array.isArray(entries) ? entries : []).map(function (ent) {
+                    const qty = Math.max(1, Number(ent.qty) || 1);
+                    const amt = Number(ent.amount) || 0;
+                    const cost = Number(ent.cost) || 0;
+                    const unitPrice = Math.round(amt / qty);
+                    const labelSize = ent.size === '12kg' ? '12 kg' : '5,5 kg';
+                    totalAmount += amt;
+                    totalCost += cost;
+
+                    if (isJual) {
+                        const profit = amt - cost;
+                        return '• *LPG ' + labelSize + '*: ' + qty + ' tabung × ' + formatRp(unitPrice) + ' = *' + formatRp(amt) + '* (Modal: ' + formatRp(cost) + ' | Untung: ' + formatRp(profit) + ')';
+                    }
+                    return '• *LPG ' + labelSize + '*: ' + qty + ' tabung × ' + formatRp(unitPrice) + ' = *' + formatRp(amt) + '*';
+                });
+
+                const lines = [
+                    isJual ? '*💰 RINCIAN PENJUALAN GAS LPG*' : '*🛒 RINCIAN PEMBELIAN STOK GAS LPG*',
+                    '*Tanggal:* ' + (normalizeDateStr(txDate) || getEffectiveDateStr()),
+                    ''
+                ];
+
+                detailLines.forEach(function (line) {
+                    lines.push(line);
+                });
+
+                lines.push('');
+                lines.push('*Total ' + (isJual ? 'Penjualan' : 'Pembelian') + ':* ' + formatRp(totalAmount));
+                if (isJual) {
+                    lines.push('*Total Modal:* ' + formatRp(totalCost));
+                    lines.push('*Estimasi Keuntungan:* ' + formatRp(totalAmount - totalCost));
+                }
+                if (note && String(note).trim()) {
+                    lines.push('*Keterangan:* ' + String(note).trim());
+                }
+
+                lines.push('');
+                lines.push('*🛢️ Stok Tabung Saat Ini*');
+                lines.push('• *LPG 5,5 kg:* ' + f55 + ' tabung isi • ' + e55 + ' tabung kosong');
+                lines.push('• *LPG 12 kg:* ' + f12 + ' tabung isi • ' + e12 + ' tabung kosong');
+
+                return lines.join('\n');
+            }
+
+            function openWhatsAppAutomatic(rawText) {
+                if (!rawText) return;
+                const encoded = encodeURIComponent(rawText);
+                const webWaUrl = 'https://api.whatsapp.com/send?phone=' + WHATSAPP_TARGET_PHONE + '&text=' + encoded;
+                const appWaUrl = 'whatsapp://send?phone=' + WHATSAPP_TARGET_PHONE + '&text=' + encoded;
+                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = rawText;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                } catch (e) {
+                    console.warn(e);
+                }
+
+                try {
+                    const a = document.createElement('a');
+                    a.href = isMobile ? appWaUrl : webWaUrl;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                } catch (err) {
+                    console.warn('Gagal buka WhatsApp otomatis:', err);
+                }
+            }
+
+            function scheduleRealtimeSync() {
+                const targetUrl = getSheetWebAppUrl();
+                if (!targetUrl) {
+                    updateSyncStatusUI('☁️ Lokal', 'Tersimpan lokal (link Spreadsheet belum diatur)');
+                    return;
+                }
+                updateSyncStatusUI('⏳ Real-Time...', 'Menunggu jeda simpan real-time...');
+                clearTimeout(syncDebounceTimer);
+                syncDebounceTimer = setTimeout(function () {
+                    syncToCloud(false);
+                }, 400);
+            }
+
+            async function syncToCloud(showToastMsg) {
+                const targetUrl = getSheetWebAppUrl();
+                if (!targetUrl) {
+                    updateSyncStatusUI('☁️ Lokal', 'Belum ada link Web App Google Sheets');
+                    if (showToastMsg) showToast('Masukkan URL Web App Google Sheets terlebih dahulu.');
+                    return;
+                }
+
+                updateSyncStatusUI('⏳ Menyimpan...', 'Mengirim data LPG ke Spreadsheet...');
+                try {
+                    const lpgPayload = buildLpgOnlyPayload();
+                    await fetch(targetUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'sync_lpg',
+                            source: 'lpg',
+                            lpg: lpgPayload.lpg,
+                            lpgStock: lpgPayload.lpgStock,
+                            simDate: lpgPayload.simDate,
+                            state: lpgPayload,
+                            data: lpgPayload
+                        })
+                    });
+
+                    const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    updateSyncStatusUI('☁️ Live (' + jam + ')', 'LPG tersinkron pukul ' + jam + ' (Listrik & Saldo aman)');
+                    if (showToastMsg) showToast('Data LPG berhasil dikirim tanpa mengubah Listrik & Saldo.');
+                } catch (err) {
+                    console.error('Gagal kirim ke Spreadsheet:', err);
+                    updateSyncStatusUI('⚠️ Offline', 'Gagal kirim ke Spreadsheet (tersimpan lokal)');
+                    if (showToastMsg) showToast('Gagal mengirim ke Spreadsheet.');
+                }
+            }
+
+            async function pullFromCloud(showToastMsg) {
+                const targetUrl = getSheetWebAppUrl();
+                if (!targetUrl) {
+                    updateSyncStatusUI('☁️ Lokal', 'Belum ada link Web App Google Sheets');
+                    if (showToastMsg) showToast('Masukkan URL Web App Google Sheets terlebih dahulu.');
+                    return;
+                }
+                if (isSyncing) return;
+                if (Date.now() - lastLocalSaveTs < 1500 && !showToastMsg) return;
+
+                isSyncing = true;
+                updateSyncStatusUI('⏳ Memuat...', 'Menarik data LPG terbaru dari Spreadsheet...');
+                try {
+                    const sep = targetUrl.indexOf('?') === -1 ? '?' : '&';
+                    const res = await fetch(targetUrl + sep + 'action=pull&t=' + Date.now());
+                    const data = await res.json();
+
+                    const cloudObj = (data && data.state && typeof data.state === 'object')
+                        ? data.state
+                        : ((data && data.data && typeof data.data === 'object') ? data.data : data);
+
+                    if (cloudObj) {
+                        if (Array.isArray(cloudObj.lpg)) state.lpg = cloudObj.lpg.filter(Boolean);
+                        if (cloudObj.lpgStock && typeof cloudObj.lpgStock === 'object') {
+                            state.lpgStock = {
+                                filled55: Math.max(0, Number(cloudObj.lpgStock.filled55) || 0),
+                                empty55: Math.max(0, Number(cloudObj.lpgStock.empty55) || 0),
+                                filled12: Math.max(0, Number(cloudObj.lpgStock.filled12) || 0),
+                                empty12: Math.max(0, Number(cloudObj.lpgStock.empty12) || 0)
+                            };
+                        }
+                        if (typeof cloudObj.simDate === 'string') {
+                            state.simDate = cloudObj.simDate;
+                        }
+                        saveState(true);
+                        renderAll();
+                    }
+
+                    const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    updateSyncStatusUI('☁️ Live (' + jam + ')', 'Terhubung • Terakhir tarik pukul ' + jam);
+                    if (showToastMsg) showToast('Data LPG dari Spreadsheet berhasil dimuat.');
+                } catch (err) {
+                    console.error('Gagal tarik dari Spreadsheet:', err);
+                    updateSyncStatusUI('⚠️ Offline', 'Memakai data lokal (periksa URL / akses Web App)');
+                    if (showToastMsg) showToast('Gagal menarik data dari Spreadsheet.');
+                } finally {
+                    isSyncing = false;
+                }
+            }
+
+            async function testSheetConnection(targetUrl) {
+                if (!targetUrl) return;
+                updateSyncStatusUI('⏳ Mengecek...', 'Memastikan koneksi ke Spreadsheet...');
+                try {
+                    const sep = targetUrl.indexOf('?') === -1 ? '?' : '&';
+                    const res = await fetch(targetUrl + sep + 'action=pull&t=' + Date.now());
+                    if (!res.ok) {
+                        throw new Error('HTTP ' + res.status);
+                    }
+                    await res.json();
+                    const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    updateSyncStatusUI('☁️ Terhubung (' + jam + ')', 'Terkoneksi ke Spreadsheet • Dicek pukul ' + jam);
+                    showToast('✅ Spreadsheet sudah terkoneksi dengan baik!');
+                } catch (err) {
+                    console.error('Gagal cek koneksi Spreadsheet:', err);
+                    updateSyncStatusUI('⚠️ Gagal Konek', 'Link tersimpan, namun Spreadsheet gagal dihubungi (periksa URL / izin Web App)');
+                    showToast('⚠️ Link disimpan, tapi Spreadsheet belum merespons.');
+                }
+            }
+
+            // Preserve TokenKu fields in localStorage when saving LPG data
+            function saveState(skipCloud) {
+                lastLocalSaveTs = Date.now();
+                let existingObj = {};
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            existingObj = parsed;
+                        }
+                    }
+                } catch (e) {
+                    console.warn(e);
+                }
+
+                const mergedLocal = Object.assign({}, existingObj, {
+                    lpg: state.lpg,
+                    lpgStock: state.lpgStock,
+                    simDate: state.simDate
+                });
+
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedLocal));
+                } catch (e) {
+                    console.error(e);
+                }
+                if (!skipCloud) {
+                    scheduleRealtimeSync();
+                }
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            state.lpg = Array.isArray(parsed.lpg) ? parsed.lpg.filter(Boolean) : [];
+                            state.simDate = parsed.simDate || '';
+                            if (parsed.lpgStock && typeof parsed.lpgStock === 'object') {
+                                state.lpgStock = {
+                                    filled55: Math.max(0, Number(parsed.lpgStock.filled55) || 0),
+                                    empty55: Math.max(0, Number(parsed.lpgStock.empty55) || 0),
+                                    filled12: Math.max(0, Number(parsed.lpgStock.filled12) || 0),
+                                    empty12: Math.max(0, Number(parsed.lpgStock.empty12) || 0)
+                                };
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+
+            function switchLpgTab(subTab) {
+                activeLpgTab = subTab;
+                document.querySelectorAll('#nav-pemasukan .nav-tab').forEach(function (btn) {
+                    btn.classList.toggle('active', btn.getAttribute('data-lpg-view') === subTab);
+                });
+                const subHome = document.getElementById('lpg-sub-home');
+                const subSell = document.getElementById('lpg-sub-sell');
+                const subBuy = document.getElementById('lpg-sub-buy');
+                if (subHome) subHome.classList.toggle('hidden', subTab !== 'lpg-home');
+                if (subSell) subSell.classList.toggle('hidden', subTab !== 'lpg-sell');
+                if (subBuy) subBuy.classList.toggle('hidden', subTab !== 'lpg-buy');
+                renderAll();
+            }
+
+            function renderSmartBanners() {
+                const box = document.getElementById('smart-banners');
+                box.innerHTML = '';
+
+                if (selectedViewYM && selectedViewYM !== getCurrentBaseYM()) {
+                    const pastDiv = document.createElement('div');
+                    pastDiv.className = 'banner-card';
+                    pastDiv.style.alignItems = 'center';
+                    pastDiv.style.justifyContent = 'space-between';
+                    pastDiv.innerHTML =
+                        '<div style="display:flex;align-items:center;gap:0.5rem;"><span>📅</span><div><strong>Melihat Arsip Bulan:</strong> ' +
+                        formatMonthLabel(selectedViewYM) + '</div></div>' +
+                        '<button type="button" class="btn-mini-edit btn-back-current-month" style="background:#f59e0b;color:#0f172a;border-color:#d97706;white-space:nowrap;">↺ Bulan Ini</button>';
+                    box.appendChild(pastDiv);
+                }
+            }
+
+            function renderLpgSectionBySize(ym, sizeKey, prefix) {
+                const allForSize = state.lpg.filter(function (g) {
+                    return g && g.size === sizeKey && Boolean(normalizeYearMonth(g.date));
+                });
+                const monthItems = allForSize.filter(function (g) {
+                    return normalizeYearMonth(g.date) === ym;
+                });
+
+                const sellItems = monthItems.filter(function (g) { return g.type === 'Jual'; });
+                const buyItems = monthItems.filter(function (g) { return g.type === 'Beli'; });
+
+                const sellRp = sellItems.reduce(function (s, g) { return s + (Number(g.amount) || 0); }, 0);
+                const sellQty = sellItems.reduce(function (s, g) { return s + (Number(g.qty) || 0); }, 0);
+                const sellCost = sellItems.reduce(function (s, g) { return s + (Number(g.cost) || 0); }, 0);
+                const profitRp = sellRp - sellCost;
+
+                const buyRp = buyItems.reduce(function (s, g) { return s + (Number(g.amount) || 0); }, 0);
+                const buyQty = buyItems.reduce(function (s, g) { return s + (Number(g.qty) || 0); }, 0);
+
+                const sellTotEl = document.getElementById(prefix + '-sell-total');
+                if (sellTotEl) sellTotEl.textContent = formatRp(sellRp);
+                const sellSubEl = document.getElementById(prefix + '-sell-sub');
+                if (sellSubEl) sellSubEl.textContent = sellQty + ' tabung terjual';
+
+                const buyTotEl = document.getElementById(prefix + '-buy-total');
+                if (buyTotEl) buyTotEl.textContent = formatRp(buyRp);
+                const buySubEl = document.getElementById(prefix + '-buy-sub');
+                if (buySubEl) buySubEl.textContent = buyQty + ' tabung dibeli';
+
+                const recapTbody = document.getElementById(prefix + '-recap-tbody');
+                if (recapTbody) {
+                    const monthsSet = new Set([getCurrentBaseYM(), ym].map(normalizeYearMonth).filter(Boolean));
+                    allForSize.forEach(function (g) {
+                        const gYm = normalizeYearMonth(g.date);
+                        if (gYm) monthsSet.add(gYm);
+                    });
+                    const sortedMonths = Array.from(monthsSet).sort().reverse();
+
+                    recapTbody.innerHTML = sortedMonths.map(function (m) {
+                        const mSell = allForSize.filter(function (g) { return g.type === 'Jual' && normalizeYearMonth(g.date) === m; });
+                        const mBuy = allForSize.filter(function (g) { return g.type === 'Beli' && normalizeYearMonth(g.date) === m; });
+                        const sRp = mSell.reduce(function (s, g) { return s + (Number(g.amount) || 0); }, 0);
+                        const cRp = mSell.reduce(function (s, g) { return s + (Number(g.cost) || 0); }, 0);
+                        const bRp = mBuy.reduce(function (s, g) { return s + (Number(g.amount) || 0); }, 0);
+                        const isSelected = m === ym;
+                        return '<tr class="recap-row-clickable ' + (isSelected ? 'recap-row-selected' : '') + '" data-select-month="' + m + '">' +
+                            '<td><strong>' + formatMonthShort(m) + '</strong>' + (isSelected ? ' <span style="font-size:0.6rem;color:#059669;">●</span>' : '') + '</td>' +
+                            '<td class="text-right">' + formatRp(sRp) + '</td>' +
+                            '<td class="text-right" style="color:#15803d;"><strong>' + formatRp(sRp - cRp) + '</strong></td>' +
+                            '<td class="text-right">' + formatRp(bRp) + '</td>' +
+                            '</tr>';
+                    }).join('');
+                }
+
+                const sellBox = document.getElementById(prefix + '-sell-list');
+                if (sellBox) {
+                    const sortedSell = sellItems.slice().sort(function (a, b) { return b.date.localeCompare(a.date) || b.id.localeCompare(a.id); });
+                    if (sortedSell.length === 0) {
+                        sellBox.innerHTML = '<div class="empty-state">Belum ada penjualan di bulan ' + formatMonthLabel(ym) + '.</div>';
+                    } else {
+                        sellBox.innerHTML = sortedSell.map(function (g) {
+                            const safeId = String(g.id || '');
+                            const safeDate = formatDateShort(g.date);
+                            const safeNote = (g.note && String(g.note).trim()) ? (' • ' + String(g.note).trim()) : '';
+                            const untung = (Number(g.amount) || 0) - (Number(g.cost) || 0);
+                            return '<div class="history-item">' +
+                                '<div class="history-left">' +
+                                '<div class="history-title">💰 Jual ' + (Number(g.qty) || 1) + ' Tabung <span class="badge badge-jual">Untung ' + formatRp(untung) + '</span></div>' +
+                                '<div class="history-meta">' + safeDate + ' • Modal ' + formatRp(g.cost) + safeNote + '</div>' +
+                                '</div>' +
+                                '<div class="history-right">' +
+                                '<div class="history-amount" style="color:#047857;">' + formatRp(g.amount) + '</div>' +
+                                '<div class="history-actions-row">' +
+                                '<button type="button" class="btn-edit-item" data-edit-type="lpg" data-id="' + safeId + '">Edit</button>' +
+                                '<button type="button" class="btn-del" data-del-type="lpg" data-id="' + safeId + '">Hapus</button>' +
+                                '</div>' +
+                                '</div></div>';
+                        }).join('');
+                    }
+                }
+
+                const buyBox = document.getElementById(prefix + '-buy-list');
+                if (buyBox) {
+                    const sortedBuy = buyItems.slice().sort(function (a, b) { return b.date.localeCompare(a.date) || b.id.localeCompare(a.id); });
+                    if (sortedBuy.length === 0) {
+                        buyBox.innerHTML = '<div class="empty-state">Belum ada pembelian stok di bulan ' + formatMonthLabel(ym) + '.</div>';
+                    } else {
+                        buyBox.innerHTML = sortedBuy.map(function (g) {
+                            const safeId = String(g.id || '');
+                            const safeDate = formatDateShort(g.date);
+                            const safeNote = (g.note && String(g.note).trim()) ? (' • ' + String(g.note).trim()) : '';
+                            return '<div class="history-item">' +
+                                '<div class="history-left">' +
+                                '<div class="history-title">🛒 Beli ' + (Number(g.qty) || 1) + ' Tabung <span class="badge badge-beli">Stok Masuk</span></div>' +
+                                '<div class="history-meta">' + safeDate + safeNote + '</div>' +
+                                '</div>' +
+                                '<div class="history-right">' +
+                                '<div class="history-amount" style="color:#be123c;">' + formatRp(g.amount) + '</div>' +
+                                '<div class="history-actions-row">' +
+                                '<button type="button" class="btn-edit-item" data-edit-type="lpg" data-id="' + safeId + '">Edit</button>' +
+                                '<button type="button" class="btn-del" data-del-type="lpg" data-id="' + safeId + '">Hapus</button>' +
+                                '</div>' +
+                                '</div></div>';
+                        }).join('');
+                    }
+                }
+
+                return { sellRp: sellRp, sellQty: sellQty, sellCost: sellCost, profitRp: profitRp, buyRp: buyRp, buyQty: buyQty };
+            }
+
+            function renderLpgView(ym) {
+                const f55 = state.lpgStock.filled55 || 0;
+                const e55 = state.lpgStock.empty55 || 0;
+                const f12 = state.lpgStock.filled12 || 0;
+                const e12 = state.lpgStock.empty12 || 0;
+
+                const elSellMonth = document.getElementById('lpg-sell-month-label');
+                if (elSellMonth) elSellMonth.textContent = formatMonthLabel(ym);
+                const elSell55F = document.getElementById('sell-stock-55-filled');
+                if (elSell55F) elSell55F.textContent = f55 + ' Tabung Isi';
+                const elSell55E = document.getElementById('sell-stock-55-empty');
+                if (elSell55E) elSell55E.textContent = 'Tabung Kosong: ' + e55;
+                const elSell12F = document.getElementById('sell-stock-12-filled');
+                if (elSell12F) elSell12F.textContent = f12 + ' Tabung Isi';
+                const elSell12E = document.getElementById('sell-stock-12-empty');
+                if (elSell12E) elSell12E.textContent = 'Tabung Kosong: ' + e12;
+
+                const elBuyMonth = document.getElementById('lpg-buy-month-label');
+                if (elBuyMonth) elBuyMonth.textContent = formatMonthLabel(ym);
+                const elBuy55E = document.getElementById('buy-stock-55-empty');
+                if (elBuy55E) elBuy55E.textContent = e55 + ' Tabung Kosong';
+                const elBuy55F = document.getElementById('buy-stock-55-filled');
+                if (elBuy55F) elBuy55F.textContent = 'Tabung Isi: ' + f55;
+                const elBuy12E = document.getElementById('buy-stock-12-empty');
+                if (elBuy12E) elBuy12E.textContent = e12 + ' Tabung Kosong';
+                const elBuy12F = document.getElementById('buy-stock-12-filled');
+                if (elBuy12F) elBuy12F.textContent = 'Tabung Isi: ' + f12;
+
+                const s55 = renderLpgSectionBySize(ym, '5.5kg', 'lpg-55');
+                const s12 = renderLpgSectionBySize(ym, '12kg', 'lpg-12');
+
+                document.getElementById('lpg-home-month-label').textContent = formatMonthLabel(ym);
+                const totalIncome = s55.sellRp + s12.sellRp;
+                const totalCost = s55.sellCost + s12.sellCost;
+                const totalProfit = totalIncome - totalCost;
+
+                document.getElementById('lpg-home-income-total').textContent = formatRp(totalIncome);
+                document.getElementById('lpg-home-income-sub').textContent = '5,5 kg: ' + formatRp(s55.sellRp) + ' • 12 kg: ' + formatRp(s12.sellRp);
+                document.getElementById('lpg-home-profit-total').textContent = formatRp(totalProfit);
+                document.getElementById('lpg-home-cost-sub').textContent = 'Modal terjual: ' + formatRp(totalCost);
+
+                document.getElementById('lpg-home-55-rp').textContent = formatRp(s55.sellRp);
+                document.getElementById('lpg-home-55-sub').textContent = s55.sellQty + ' terjual • Untung ' + formatRp(s55.profitRp);
+                document.getElementById('lpg-home-12-rp').textContent = formatRp(s12.sellRp);
+                document.getElementById('lpg-home-12-sub').textContent = s12.sellQty + ' terjual • Untung ' + formatRp(s12.profitRp);
+
+                const totalBuyAll = s55.buyRp + s12.buyRp;
+                document.getElementById('lpg-home-buy-total').textContent = formatRp(totalBuyAll);
+                document.getElementById('lpg-home-buy-sub').textContent = '5,5 kg: ' + formatRp(s55.buyRp) + ' (' + s55.buyQty + ' tbg) • 12 kg: ' + formatRp(s12.buyRp) + ' (' + s12.buyQty + ' tbg)';
+
+                document.getElementById('lpg-sell-cost-all').textContent = formatRp(totalCost);
+                document.getElementById('lpg-sell-profit-all').textContent = formatRp(totalProfit);
+            }
+
+            function renderAll() {
+                const ym = getEffectiveYM();
+                const isViewingPast = Boolean(selectedViewYM && selectedViewYM !== getCurrentBaseYM());
+
+                const simBadge = document.getElementById('sim-badge');
+                if (simBadge) {
+                    simBadge.classList.toggle('hidden', !state.simDate);
+                }
+
+                document.querySelectorAll('.month-pill').forEach(function (pill) {
+                    pill.classList.toggle('viewing-past', isViewingPast);
+                });
+
+                document.querySelectorAll('.btn-back-current-month').forEach(function (btn) {
+                    btn.classList.toggle('hidden', !isViewingPast);
+                });
+
+                renderSmartBanners();
+                renderLpgView(ym);
+            }
+
+            function updateLpgStockInfo() {
+                const s55 = document.getElementById('lpg-stock-info-55');
+                const s12 = document.getElementById('lpg-stock-info-12');
+                const f55 = state.lpgStock.filled55 || 0;
+                const e55 = state.lpgStock.empty55 || 0;
+                const f12 = state.lpgStock.filled12 || 0;
+                const e12 = state.lpgStock.empty12 || 0;
+
+                if (s55) {
+                    s55.textContent = 'Isi: ' + f55 + ' • Kosong: ' + e55;
+                    s55.style.color = f55 <= 0 ? '#991b1b' : '#065f46';
+                }
+                if (s12) {
+                    s12.textContent = 'Isi: ' + f12 + ' • Kosong: ' + e12;
+                    s12.style.color = f12 <= 0 ? '#991b1b' : '#9d174d';
+                }
+            }
+
+            // Get latest purchase unit cost per cylinder size as an editable starting value
+            function getLastBuyUnitCost(sizeKey) {
+                const buyItems = state.lpg
+                    .filter(function (g) {
+                        return g && g.size === sizeKey && g.type === 'Beli' && (Number(g.amount) || 0) > 0 && (Number(g.qty) || 0) > 0;
+                    })
+                    .sort(function (a, b) {
+                        return String(b.date || '').localeCompare(String(a.date || '')) || String(b.id || '').localeCompare(String(a.id || ''));
+                    });
+                if (buyItems.length === 0) return 0;
+                const latest = buyItems[0];
+                return Math.round((Number(latest.amount) || 0) / Math.max(1, Number(latest.qty) || 1));
+            }
+
+            // Calculate totals & estimated profit from current user-typed prices and costs
+            function syncLpgModalCalculation() {
+                const type = document.getElementById('lpg-type').value;
+                const chk55 = document.getElementById('lpg-chk-55').checked;
+                const chk12 = document.getElementById('lpg-chk-12').checked;
+
+                document.getElementById('lpg-fields-55').classList.toggle('hidden', !chk55);
+                document.getElementById('lpg-fields-12').classList.toggle('hidden', !chk12);
+
+                const isJual = type === 'Jual';
+                document.getElementById('lpg-unit-label-55').textContent = isJual ? 'Harga Jual Satuan 5,5 kg (Rp)' : 'Harga Beli Satuan 5,5 kg (Rp)';
+                document.getElementById('lpg-unit-label-12').textContent = isJual ? 'Harga Jual Satuan 12 kg (Rp)' : 'Harga Beli Satuan 12 kg (Rp)';
+                document.getElementById('lpg-cost-wrap-55').classList.toggle('hidden', !isJual);
+                document.getElementById('lpg-cost-wrap-12').classList.toggle('hidden', !isJual);
+
+                let grandAmount = 0;
+                let grandCost = 0;
+
+                if (chk55) {
+                    const q55 = Math.max(1, parseInt(document.getElementById('lpg-qty-55').value, 10) || 1);
+                    const u55 = parseFormattedNumber(document.getElementById('lpg-unit-price-55').value);
+                    const tot55 = u55 * q55;
+                    const c55 = isJual ? (parseFormattedNumber(document.getElementById('lpg-cost-55').value) * q55) : 0;
+                    grandAmount += tot55;
+                    grandCost += c55;
+                    const sum55El = document.getElementById('lpg-summary-55');
+                    if (sum55El) {
+                        sum55El.textContent = isJual
+                            ? ('Total Jual 5,5 kg: ' + formatRp(tot55) + ' (' + q55 + ' × ' + formatRp(u55) + ') • Untung: ' + formatRp(tot55 - c55))
+                            : ('Total Beli 5,5 kg: ' + formatRp(tot55) + ' (' + q55 + ' × ' + formatRp(u55) + ')');
+                    }
+                }
+
+                if (chk12) {
+                    const q12 = Math.max(1, parseInt(document.getElementById('lpg-qty-12').value, 10) || 1);
+                    const u12 = parseFormattedNumber(document.getElementById('lpg-unit-price-12').value);
+                    const tot12 = u12 * q12;
+                    const c12 = isJual ? (parseFormattedNumber(document.getElementById('lpg-cost-12').value) * q12) : 0;
+                    grandAmount += tot12;
+                    grandCost += c12;
+                    const sum12El = document.getElementById('lpg-summary-12');
+                    if (sum12El) {
+                        sum12El.textContent = isJual
+                            ? ('Total Jual 12 kg: ' + formatRp(tot12) + ' (' + q12 + ' × ' + formatRp(u12) + ') • Untung: ' + formatRp(tot12 - c12))
+                            : ('Total Beli 12 kg: ' + formatRp(tot12) + ' (' + q12 + ' × ' + formatRp(u12) + ')');
+                    }
+                }
+
+                const grandLabel = document.getElementById('lpg-grand-total-label');
+                const grandVal = document.getElementById('lpg-grand-total-val');
+                const grandProfit = document.getElementById('lpg-grand-profit-val');
+
+                if (grandLabel) grandLabel.textContent = isJual ? 'Total Keseluruhan Penjualan' : 'Total Keseluruhan Pembelian';
+                if (grandVal) {
+                    grandVal.textContent = formatRp(grandAmount);
+                    grandVal.style.color = isJual ? '#047857' : '#be123c';
+                }
+                if (grandProfit) {
+                    if (isJual) {
+                        const netProfit = grandAmount - grandCost;
+                        grandProfit.classList.remove('hidden');
+                        grandProfit.textContent = 'Estimasi Keuntungan: ' + formatRp(netProfit) + ' (Total Modal: ' + formatRp(grandCost) + ')';
+                        grandProfit.style.color = netProfit >= 0 ? '#15803d' : '#dc2626';
+                    } else {
+                        grandProfit.classList.add('hidden');
+                    }
+                }
+                updateLpgStockInfo();
+            }
+
+            function resetLpgSizeDefaults(sizeKey) {
+                const isJual = document.getElementById('lpg-type').value === 'Jual';
+                const lastCost = getLastBuyUnitCost(sizeKey);
+                if (sizeKey === '5.5kg') {
+                    document.getElementById('lpg-unit-price-55').value = isJual ? formatThousands(DEFAULT_SELL_PRICE['5.5kg']) : (lastCost > 0 ? formatThousands(lastCost) : '');
+                    document.getElementById('lpg-cost-55').value = lastCost > 0 ? formatThousands(lastCost) : '';
+                } else {
+                    document.getElementById('lpg-unit-price-12').value = isJual ? formatThousands(DEFAULT_SELL_PRICE['12kg']) : (lastCost > 0 ? formatThousands(lastCost) : '');
+                    document.getElementById('lpg-cost-12').value = lastCost > 0 ? formatThousands(lastCost) : '';
+                }
+            }
+
+            function openLpgModal(defaultSize, defaultType, editRecord) {
+                const editInp = document.getElementById('lpg-edit-id');
+                const titleEl = document.getElementById('modal-lpg-title');
+                const submitBtn = document.getElementById('btn-submit-lpg');
+                const typeEl = document.getElementById('lpg-type');
+                const dateEl = document.getElementById('lpg-date');
+                const noteEl = document.getElementById('lpg-note');
+                const lastCost55 = getLastBuyUnitCost('5.5kg');
+                const lastCost12 = getLastBuyUnitCost('12kg');
+
+                if (editRecord) {
+                    editInp.value = editRecord.id;
+                    titleEl.textContent = '✎ Edit Transaksi Gas LPG';
+                    submitBtn.textContent = 'Simpan Perubahan LPG';
+                    typeEl.value = editRecord.type || 'Jual';
+                    dateEl.value = editRecord.date || getEffectiveDateStr();
+                    noteEl.value = editRecord.note || '';
+
+                    const is55 = (editRecord.size || '5.5kg') === '5.5kg';
+                    document.getElementById('lpg-chk-55').checked = is55;
+                    document.getElementById('lpg-chk-12').checked = !is55;
+
+                    const qNum = Math.max(1, Number(editRecord.qty) || 1);
+                    const amtNum = Number(editRecord.amount) || 0;
+                    const unitVal = amtNum > 0 ? Math.round(amtNum / qNum) : 0;
+                    const costNum = Number(editRecord.cost) || 0;
+                    const unitCostVal = costNum > 0 ? Math.round(costNum / qNum) : 0;
+
+                    document.getElementById('lpg-qty-55').value = is55 ? qNum : 1;
+                    document.getElementById('lpg-unit-price-55').value = is55 && unitVal > 0 ? formatThousands(unitVal) : '';
+                    document.getElementById('lpg-cost-55').value = is55 && unitCostVal > 0 ? formatThousands(unitCostVal) : (lastCost55 > 0 ? formatThousands(lastCost55) : '');
+
+                    document.getElementById('lpg-qty-12').value = !is55 ? qNum : 1;
+                    document.getElementById('lpg-unit-price-12').value = !is55 && unitVal > 0 ? formatThousands(unitVal) : '';
+                    document.getElementById('lpg-cost-12').value = !is55 && unitCostVal > 0 ? formatThousands(unitCostVal) : (lastCost12 > 0 ? formatThousands(lastCost12) : '');
+                } else {
+                    editInp.value = '';
+                    titleEl.textContent = '🔥 Catat Transaksi Gas LPG';
+                    submitBtn.textContent = 'Simpan Transaksi LPG';
+                    const targetSub = (defaultType === 'Beli') ? 'lpg-buy' : 'lpg-home';
+                    if (activeLpgTab !== targetSub) {
+                        switchLpgTab(targetSub);
+                    }
+                    typeEl.value = defaultType || 'Jual';
+                    dateEl.value = getEffectiveDateStr();
+                    noteEl.value = '';
+
+                    const pick55 = !defaultSize || defaultSize === '5.5kg';
+                    const pick12 = defaultSize === '12kg';
+                    document.getElementById('lpg-chk-55').checked = pick55;
+                    document.getElementById('lpg-chk-12').checked = pick12;
+
+                    document.getElementById('lpg-qty-55').value = 1;
+                    document.getElementById('lpg-qty-12').value = 1;
+                    document.getElementById('lpg-unit-price-55').value = (typeEl.value === 'Beli' && lastCost55 > 0) ? formatThousands(lastCost55) : '';
+                    document.getElementById('lpg-unit-price-12').value = (typeEl.value === 'Beli' && lastCost12 > 0) ? formatThousands(lastCost12) : '';
+                    document.getElementById('lpg-cost-55').value = lastCost55 > 0 ? formatThousands(lastCost55) : '';
+                    document.getElementById('lpg-cost-12').value = lastCost12 > 0 ? formatThousands(lastCost12) : '';
+                }
+
+                syncLpgModalCalculation();
+                openModal('modal-lpg');
+            }
+
+            function openStockModal() {
+                const f55 = document.getElementById('inp-filled-55');
+                const e55 = document.getElementById('inp-empty-55');
+                const f12 = document.getElementById('inp-filled-12');
+                const e12 = document.getElementById('inp-empty-12');
+                if (f55) f55.value = state.lpgStock.filled55 || 0;
+                if (e55) e55.value = state.lpgStock.empty55 || 0;
+                if (f12) f12.value = state.lpgStock.filled12 || 0;
+                if (e12) e12.value = state.lpgStock.empty12 || 0;
+                openModal('modal-lpg-stock');
+            }
+
+            function adjustLpgStockDelta(size, type, qty, sign) {
+                const q = Math.max(0, Number(qty) || 0) * sign;
+                if (size === '5.5kg') {
+                    if (type === 'Jual') {
+                        state.lpgStock.filled55 = Math.max(0, (state.lpgStock.filled55 || 0) - q);
+                        state.lpgStock.empty55 = Math.max(0, (state.lpgStock.empty55 || 0) + q);
+                    } else {
+                        state.lpgStock.filled55 = Math.max(0, (state.lpgStock.filled55 || 0) + q);
+                        state.lpgStock.empty55 = Math.max(0, (state.lpgStock.empty55 || 0) - q);
+                    }
+                } else if (size === '12kg') {
+                    if (type === 'Jual') {
+                        state.lpgStock.filled12 = Math.max(0, (state.lpgStock.filled12 || 0) - q);
+                        state.lpgStock.empty12 = Math.max(0, (state.lpgStock.empty12 || 0) + q);
+                    } else {
+                        state.lpgStock.filled12 = Math.max(0, (state.lpgStock.filled12 || 0) + q);
+                        state.lpgStock.empty12 = Math.max(0, (state.lpgStock.empty12 || 0) - q);
+                    }
+                }
+            }
+
+            function bindEvents() {
+                document.getElementById('btn-open-backup').addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.getElementById('sim-date-input').value = state.simDate || getTodayStr();
+                    const currUrl = getSheetWebAppUrl();
+                    const urlInp = document.getElementById('sheet-url-input');
+                    if (urlInp) urlInp.value = currUrl;
+                    updateSyncStatusUI(
+                        currUrl ? null : '☁️ Lokal',
+                        currUrl ? 'Terhubung ke Web App Spreadsheet' : 'Belum terhubung (tempel URL Web App di atas)'
+                    );
+                    openModal('modal-backup');
+                });
+
+                document.getElementById('btn-save-sheet-url').addEventListener('click', function () {
+                    const urlInp = document.getElementById('sheet-url-input');
+                    const rawVal = urlInp ? urlInp.value : '';
+                    const savedUrl = setSheetWebAppUrl(rawVal);
+                    if (savedUrl === null) {
+                        showToast('URL harus diawali http:// atau https://');
+                        return;
+                    }
+                    if (!savedUrl) {
+                        updateSyncStatusUI('☁️ Lokal', 'Link Spreadsheet dikosongkan');
+                        showToast('Link Spreadsheet dikosongkan.');
+                        return;
+                    }
+                    testSheetConnection(savedUrl);
+                });
+
+                document.getElementById('btn-clear-sheet-url').addEventListener('click', function () {
+                    setSheetWebAppUrl('');
+                    const urlInp = document.getElementById('sheet-url-input');
+                    if (urlInp) urlInp.value = '';
+                    updateSyncStatusUI('☁️ Lokal', 'Link Spreadsheet telah dihapus');
+                    showToast('Link Spreadsheet dihapus.');
+                });
+
+                document.getElementById('btn-sheet-pull').addEventListener('click', function () {
+                    pullFromCloud(true);
+                });
+
+                document.getElementById('btn-sheet-push').addEventListener('click', function () {
+                    syncToCloud(true);
+                });
+
+                document.getElementById('btn-apply-sim').addEventListener('click', function () {
+                    const val = document.getElementById('sim-date-input').value;
+                    state.simDate = val || '';
+                    selectedViewYM = '';
+                    saveState();
+                    renderAll();
+                    showToast(state.simDate ? ('Simulasi tanggal: ' + state.simDate) : 'Kembali ke tanggal hari ini.');
+                });
+
+                document.getElementById('btn-reset-sim').addEventListener('click', function () {
+                    state.simDate = '';
+                    selectedViewYM = '';
+                    document.getElementById('sim-date-input').value = getTodayStr();
+                    saveState();
+                    renderAll();
+                    showToast('Kembali ke tanggal hari ini.');
+                });
+
+                document.getElementById('btn-export-json').addEventListener('click', function () {
+                    const jsonStr = JSON.stringify(buildLpgOnlyPayload(), null, 2);
+                    const ta = document.getElementById('import-json-text');
+                    ta.value = jsonStr;
+                    ta.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('Backup JSON disalin ke clipboard.');
+                    } catch (err) {
+                        showToast('Backup JSON ditampilkan di kotak teks.');
+                    }
+                });
+
+                document.querySelectorAll('[data-close]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        closeModal(btn.getAttribute('data-close'));
+                    });
+                });
+
+                document.querySelectorAll('#nav-pemasukan .nav-tab').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        switchLpgTab(btn.getAttribute('data-lpg-view'));
+                    });
+                });
+
+                document.getElementById('btn-open-lpg-sell-55').addEventListener('click', function () { openLpgModal('5.5kg', 'Jual', null); });
+                document.getElementById('btn-open-lpg-sell-12').addEventListener('click', function () { openLpgModal('12kg', 'Jual', null); });
+                document.getElementById('btn-sell-tab-55').addEventListener('click', function () { openLpgModal('5.5kg', 'Jual', null); });
+                document.getElementById('btn-sell-tab-12').addEventListener('click', function () { openLpgModal('12kg', 'Jual', null); });
+                document.getElementById('btn-open-lpg-buy-55').addEventListener('click', function () { openLpgModal('5.5kg', 'Beli', null); });
+                document.getElementById('btn-open-lpg-buy-12').addEventListener('click', function () { openLpgModal('12kg', 'Beli', null); });
+
+                document.querySelectorAll('.btn-edit-stock').forEach(function (btn) {
+                    btn.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openStockModal();
+                    });
+                });
+
+                document.querySelectorAll('.stock-step').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const targetId = btn.getAttribute('data-target');
+                        const delta = parseInt(btn.getAttribute('data-delta'), 10) || 0;
+                        const inp = document.getElementById(targetId);
+                        if (inp) {
+                            inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + delta);
+                        }
+                    });
+                });
+
+                document.getElementById('form-lpg-stock').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    captureUndoSnapshot();
+                    state.lpgStock = {
+                        filled55: Math.max(0, parseInt(document.getElementById('inp-filled-55').value, 10) || 0),
+                        empty55: Math.max(0, parseInt(document.getElementById('inp-empty-55').value, 10) || 0),
+                        filled12: Math.max(0, parseInt(document.getElementById('inp-filled-12').value, 10) || 0),
+                        empty12: Math.max(0, parseInt(document.getElementById('inp-empty-12').value, 10) || 0)
+                    };
+                    saveState();
+                    closeModal('modal-lpg-stock');
+                    renderAll();
+                    showToast('Stok tabung Gas LPG diperbarui!', true);
+                });
+
+                document.getElementById('lpg-type').addEventListener('change', function () {
+                    const isBeli = this.value === 'Beli';
+                    const lastCost55 = getLastBuyUnitCost('5.5kg');
+                    const lastCost12 = getLastBuyUnitCost('12kg');
+                    document.getElementById('lpg-unit-price-55').value = (isBeli && lastCost55 > 0) ? formatThousands(lastCost55) : '';
+                    document.getElementById('lpg-unit-price-12').value = (isBeli && lastCost12 > 0) ? formatThousands(lastCost12) : '';
+                    document.getElementById('lpg-cost-55').value = lastCost55 > 0 ? formatThousands(lastCost55) : '';
+                    document.getElementById('lpg-cost-12').value = lastCost12 > 0 ? formatThousands(lastCost12) : '';
+                    syncLpgModalCalculation();
+                });
+
+                document.getElementById('lpg-chk-55').addEventListener('change', syncLpgModalCalculation);
+                document.getElementById('lpg-chk-12').addEventListener('change', syncLpgModalCalculation);
+
+                document.getElementById('lpg-qty-55').addEventListener('input', syncLpgModalCalculation);
+                document.getElementById('lpg-qty-12').addEventListener('input', syncLpgModalCalculation);
+
+                document.getElementById('btn-lpg-qty-minus-55').addEventListener('click', function () {
+                    const inp = document.getElementById('lpg-qty-55');
+                    inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) - 1);
+                    syncLpgModalCalculation();
+                });
+                document.getElementById('btn-lpg-qty-plus-55').addEventListener('click', function () {
+                    const inp = document.getElementById('lpg-qty-55');
+                    inp.value = (parseInt(inp.value, 10) || 1) + 1;
+                    syncLpgModalCalculation();
+                });
+                document.getElementById('btn-lpg-qty-minus-12').addEventListener('click', function () {
+                    const inp = document.getElementById('lpg-qty-12');
+                    inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) - 1);
+                    syncLpgModalCalculation();
+                });
+                document.getElementById('btn-lpg-qty-plus-12').addEventListener('click', function () {
+                    const inp = document.getElementById('lpg-qty-12');
+                    inp.value = (parseInt(inp.value, 10) || 1) + 1;
+                    syncLpgModalCalculation();
+                });
+
+                document.getElementById('btn-reset-price-55').addEventListener('click', function () {
+                    resetLpgSizeDefaults('5.5kg');
+                    syncLpgModalCalculation();
+                });
+                document.getElementById('btn-reset-price-12').addEventListener('click', function () {
+                    resetLpgSizeDefaults('12kg');
+                    syncLpgModalCalculation();
+                });
+
+                ['lpg-unit-price-55', 'lpg-unit-price-12', 'lpg-cost-55', 'lpg-cost-12'].forEach(function (id) {
+                    const inp = document.getElementById(id);
+                    if (inp) {
+                        inp.addEventListener('input', function () {
+                            inp.value = formatThousands(inp.value);
+                            syncLpgModalCalculation();
+                        });
+                    }
+                });
+
+                document.getElementById('form-lpg').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const editId = document.getElementById('lpg-edit-id').value.trim();
+                    const type = document.getElementById('lpg-type').value;
+                    const date = document.getElementById('lpg-date').value;
+                    const note = document.getElementById('lpg-note').value.trim();
+                    const chk55 = document.getElementById('lpg-chk-55').checked;
+                    const chk12 = document.getElementById('lpg-chk-12').checked;
+                    const autoWaCheckbox = document.getElementById('lpg-auto-wa');
+                    const shouldOpenWa = Boolean(autoWaCheckbox && autoWaCheckbox.checked);
+
+                    if (!chk55 && !chk12) {
+                        showToast('Pilih minimal salah satu ukuran tabung (5,5 kg atau 12 kg).');
+                        return;
+                    }
+
+                    const entriesToSave = [];
+
+                    if (chk55) {
+                        const qty55 = Math.max(1, parseInt(document.getElementById('lpg-qty-55').value, 10) || 1);
+                        const unit55 = parseFormattedNumber(document.getElementById('lpg-unit-price-55').value);
+                        const amt55 = unit55 * qty55;
+                        const cost55 = type === 'Jual' ? (parseFormattedNumber(document.getElementById('lpg-cost-55').value) * qty55) : 0;
+
+                        if (amt55 <= 0) {
+                            showToast('Harga satuan LPG 5,5 kg harus lebih dari 0.');
+                            return;
+                        }
+                        if (type === 'Jual') {
+                            const avail55 = state.lpgStock.filled55 || 0;
+                            if (avail55 <= 0) {
+                                showToast('Stok tabung isi LPG 5,5 kg sudah habis (0 tabung)!');
+                                return;
+                            }
+                            if (qty55 > avail55) {
+                                showToast('Stok tabung isi LPG 5,5 kg tidak cukup (sisa ' + avail55 + ' tabung).');
+                                return;
+                            }
+                        }
+                        entriesToSave.push({ size: '5.5kg', qty: qty55, amount: amt55, cost: cost55 });
+                    }
+
+                    if (chk12) {
+                        const qty12 = Math.max(1, parseInt(document.getElementById('lpg-qty-12').value, 10) || 1);
+                        const unit12 = parseFormattedNumber(document.getElementById('lpg-unit-price-12').value);
+                        const amt12 = unit12 * qty12;
+                        const cost12 = type === 'Jual' ? (parseFormattedNumber(document.getElementById('lpg-cost-12').value) * qty12) : 0;
+
+                        if (amt12 <= 0) {
+                            showToast('Harga satuan LPG 12 kg harus lebih dari 0.');
+                            return;
+                        }
+                        if (type === 'Jual') {
+                            const avail12 = state.lpgStock.filled12 || 0;
+                            if (avail12 <= 0) {
+                                showToast('Stok tabung isi LPG 12 kg sudah habis (0 tabung)!');
+                                return;
+                            }
+                            if (qty12 > avail12) {
+                                showToast('Stok tabung isi LPG 12 kg tidak cukup (sisa ' + avail12 + ' tabung).');
+                                return;
+                            }
+                        }
+                        entriesToSave.push({ size: '12kg', qty: qty12, amount: amt12, cost: cost12 });
+                    }
+
+                    if (editId) {
+                        captureUndoSnapshot();
+                        const idx = state.lpg.findIndex(function (x) { return String(x.id) === editId; });
+                        if (idx !== -1) {
+                            const oldRec = state.lpg[idx];
+                            adjustLpgStockDelta(oldRec.size, oldRec.type, oldRec.qty, -1);
+
+                            const first = entriesToSave[0];
+                            adjustLpgStockDelta(first.size, type, first.qty, 1);
+                            state.lpg[idx] = Object.assign({}, oldRec, {
+                                type: type,
+                                size: first.size,
+                                date: date,
+                                qty: first.qty,
+                                amount: first.amount,
+                                cost: first.cost,
+                                note: note
+                            });
+
+                            for (let i = 1; i < entriesToSave.length; i++) {
+                                const extra = entriesToSave[i];
+                                adjustLpgStockDelta(extra.size, type, extra.qty, 1);
+                                state.lpg.push({
+                                    id: 'lpg_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+                                    type: type,
+                                    size: extra.size,
+                                    date: date,
+                                    qty: extra.qty,
+                                    amount: extra.amount,
+                                    cost: extra.cost,
+                                    note: note
+                                });
+                            }
+                        }
+                        saveState();
+                        closeModal('modal-lpg');
+                        renderAll();
+                        if (shouldOpenWa) {
+                            openWhatsAppAutomatic(buildLpgWhatsAppMessage(type, date, entriesToSave, note));
+                        }
+                        showToast('Transaksi Gas LPG berhasil diperbarui!', true);
+                        return;
+                    }
+
+                    entriesToSave.forEach(function (ent, i) {
+                        adjustLpgStockDelta(ent.size, type, ent.qty, 1);
+                        state.lpg.push({
+                            id: 'lpg_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+                            type: type,
+                            size: ent.size,
+                            date: date,
+                            qty: ent.qty,
+                            amount: ent.amount,
+                            cost: ent.cost,
+                            note: note
+                        });
+                    });
+
+                    const txYm = (date || '').slice(0, 7);
+                    const effYm = getEffectiveYM();
+                    if (txYm && txYm !== effYm) {
+                        selectedViewYM = (txYm === getCurrentBaseYM()) ? '' : txYm;
+                    }
+                    switchLpgTab(type === 'Beli' ? 'lpg-buy' : 'lpg-home');
+                    saveState();
+                    closeModal('modal-lpg');
+                    renderAll();
+
+                    if (shouldOpenWa) {
+                        openWhatsAppAutomatic(buildLpgWhatsAppMessage(type, date, entriesToSave, note));
+                    }
+
+                    const ringkasUkuran = entriesToSave.map(function (x) {
+                        return (x.size === '12kg' ? '12 kg' : '5,5 kg') + ' (' + x.qty + ')';
+                    }).join(' + ');
+                    showToast('Transaksi ' + type + ' ' + ringkasUkuran + ' tersimpan!');
+                });
+
+                function handleDeleteRecord(kind, id) {
+                    if (!kind || !id) return;
+                    captureUndoSnapshot();
+                    const cleanId = String(id).trim();
+
+                    if (kind === 'lpg') {
+                        const targetItem = state.lpg.find(function (x) { return x && String(x.id) === cleanId; });
+                        if (targetItem) {
+                            adjustLpgStockDelta(targetItem.size, targetItem.type, targetItem.qty, -1);
+                        }
+                        state.lpg = state.lpg.filter(function (x) { return x && String(x.id) !== cleanId; });
+                    }
+
+                    saveState();
+                    renderAll();
+                    showToast('Catatan berhasil dihapus.', true);
+                }
+
+                document.body.addEventListener('click', function (e) {
+                    const targetEl = e.target && e.target.nodeType === 3 ? e.target.parentElement : e.target;
+                    if (!targetEl || typeof targetEl.closest !== 'function') return;
+
+                    const backCurrBtn = targetEl.closest('.btn-back-current-month');
+                    if (backCurrBtn) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        selectedViewYM = '';
+                        renderAll();
+                        showToast('Kembali ke bulan ini (' + formatMonthLabel(getCurrentBaseYM()) + ')');
+                        return;
+                    }
+
+                    const selectMonthRow = targetEl.closest('[data-select-month]');
+                    if (selectMonthRow) {
+                        e.preventDefault();
+                        selectRecapMonth(selectMonthRow.getAttribute('data-select-month'));
+                        return;
+                    }
+
+                    const resetRecapBtn = targetEl.closest('.btn-reset-recap');
+                    if (resetRecapBtn) {
+                        if (resetRecapBtn.getAttribute('data-confirm') !== '1') {
+                            resetRecapBtn.setAttribute('data-confirm', '1');
+                            resetRecapBtn.textContent = 'Yakin Reset?';
+                            setTimeout(function () {
+                                resetRecapBtn.removeAttribute('data-confirm');
+                                resetRecapBtn.textContent = '↺ Reset';
+                            }, 3000);
+                            return;
+                        }
+
+                        captureUndoSnapshot();
+                        const ym = getEffectiveYM();
+                        const matchesMonth = function (item) {
+                            return Boolean(item && item.date && String(item.date).startsWith(ym));
+                        };
+                        const scope = resetRecapBtn.getAttribute('data-recap-scope');
+                        if (scope === 'lpg-55') {
+                            state.lpg = state.lpg.filter(function (g) { return !(g.size === '5.5kg' && matchesMonth(g)); });
+                        } else if (scope === 'lpg-12') {
+                            state.lpg = state.lpg.filter(function (g) { return !(g.size === '12kg' && matchesMonth(g)); });
+                        }
+
+                        resetRecapBtn.removeAttribute('data-confirm');
+                        resetRecapBtn.textContent = '↺ Reset';
+                        saveState();
+                        renderAll();
+                        showToast('Rekap bulan ' + formatMonthLabel(ym) + ' berhasil di-reset!', true);
+                        return;
+                    }
+
+                    const editRecordBtn = targetEl.closest('[data-edit-type]');
+                    if (editRecordBtn) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const kind = editRecordBtn.getAttribute('data-edit-type');
+                        const recId = String(editRecordBtn.getAttribute('data-id') || '');
+                        if (kind === 'lpg') {
+                            const rec = state.lpg.find(function (x) { return String(x.id) === recId; });
+                            if (rec) openLpgModal(rec.size, rec.type, rec);
+                        }
+                        return;
+                    }
+
+                    const delBtn = targetEl.closest('[data-del-type]');
+                    if (delBtn) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleDeleteRecord(delBtn.getAttribute('data-del-type'), delBtn.getAttribute('data-id'));
+                        return;
+                    }
+                });
+
+                document.getElementById('btn-import-json').addEventListener('click', function () {
+                    const raw = document.getElementById('import-json-text').value.trim();
+                    if (!raw) {
+                        showToast('Tempel teks backup JSON terlebih dahulu.');
+                        return;
+                    }
+                    try {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            captureUndoSnapshot();
+                            state.lpg = Array.isArray(parsed.lpg) ? parsed.lpg : [];
+                            if (parsed.lpgStock && typeof parsed.lpgStock === 'object') {
+                                state.lpgStock = Object.assign({}, state.lpgStock, parsed.lpgStock);
+                            }
+                            saveState();
+                            closeModal('modal-backup');
+                            renderAll();
+                            showToast('Data berhasil dipulihkan!', true);
+                        }
+                    } catch (err) {
+                        showToast('Format JSON tidak valid.');
+                    }
+                });
+
+                document.getElementById('btn-reset-all').addEventListener('click', function () {
+                    const btn = this;
+                    if (btn.getAttribute('data-confirm') !== '1') {
+                        btn.setAttribute('data-confirm', '1');
+                        btn.textContent = '⚠️ Tekan Sekali Lagi untuk Hapus Semua Data LPG';
+                        setTimeout(function () {
+                            btn.removeAttribute('data-confirm');
+                            btn.textContent = '🗑️ Hapus Semua Data LPG';
+                        }, 3500);
+                        return;
+                    }
+                    captureUndoSnapshot();
+                    state.lpg = [];
+                    state.lpgStock = { filled55: 0, empty55: 0, filled12: 0, empty12: 0 };
+                    state.simDate = '';
+                    selectedViewYM = '';
+                    btn.removeAttribute('data-confirm');
+                    btn.textContent = '🗑️ Hapus Semua Data LPG';
+                    saveState();
+                    closeModal('modal-backup');
+                    renderAll();
+                    showToast('Semua data LPG telah dihapus.', true);
+                });
+
+                document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+                    backdrop.addEventListener('click', function (e) {
+                        if (e.target === backdrop) {
+                            backdrop.classList.add('hidden');
+                        }
+                    });
+                });
+            }
+
+            function init() {
+                try {
+                    cleanupLegacySheetKeys();
+                    sheetWebAppUrl = getSheetWebAppUrl();
+                    loadState();
+                    bindEvents();
+                    switchLpgTab('lpg-home');
+                    if (sheetWebAppUrl) {
+                        pullFromCloud(false);
+                    } else {
+                        updateSyncStatusUI('☁️ Lokal', 'Tersimpan lokal (tempel link Spreadsheet di Backup)');
+                    }
+                } catch (initErr) {
+                    console.error('Init error:', initErr);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
